@@ -4,7 +4,11 @@ title: "Member 3 Dhara G."
 
 Your exploratory data analysis of the team datasets go here.
 ```{r}
+library(dplyr)
+library(ggplot2)
+install.packages("usmap")
 library(tidyverse)
+library(usmap)
 trans_pop <-read.csv("williams_institute_transgender_population_estimates_aug2025.csv")
 midterms_outcomes <-read.csv("2026_ballot_measures_contributions.csv")
 ```
@@ -15,5 +19,24 @@ trans_pop |>
   ggplot(aes(x = State_or_Region, y = Total_13Plus_Count)) +
   geom_point()+ 
   labs(x = "States with Anti Trans Legislation Midterms 2026", y = "Trans Population Over 13 Years of Age")
+```
+
+```{r}
+map_df <- trans_pop |>
+  filter(State_or_Region %in% c("Arizona", "Colorado", "Missouri", "Nebraska", "Washington")) |>
+  rename(state = State_or_Region)
+```
+
+```{r}
+plot_usmap(data = map_df, values = "Total_13Plus_Count", color = "gray40") +
+  scale_fill_viridis_c(
+    name = "Trans Population (13+)",
+    labels = scales::comma,
+    na.value = "gray92") +
+  labs(
+    title = "Anti-Trans Legislation and Estimated Transgender Population 2026",
+    subtitle = "Sources: Ballotpedia and the Williams Institute at UCLA", caption = "Map by Dhara Greenberg, updated 12/7/26"
+  ) +
+  theme(legend.position = "right", plot.title = element_text(face = "bold", size = 14))
 ```
 
