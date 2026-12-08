@@ -136,7 +136,7 @@ bills_by_state <- legislation_data %>%
   group_by(state) %>%
   summarise(bill_count = n(), .groups = "drop")
 
-plot_usmap(data = bills_by_state, values = "bill_count", color = "white", linewidth = 0.3) +
+plot_usmap(data = bills_by_state, values = "bill_count", color = "gray40", linewidth = 0.3) +
   scale_fill_gradient(
     low = "#deebf7",
     high = "#08519c",
@@ -166,3 +166,98 @@ This map visualizes the same data from viz one, but it is much more effective be
 I would like to join this data with a proportional symbol map of concentrations of LGBTQ peoples in the U.S.
 
 :::
+
+
+
+```{r}
+library(dplyr)
+library(ggplot2)
+library(usmap)
+
+bills_by_state <- legislation_data %>%
+  rename(state = State) %>%
+  group_by(state) %>%
+  summarise(bill_count = n(), .groups = "drop")
+
+plot_usmap(data = bills_by_state, values = "bill_count", color = "gray40", linewidth = 0.3) +
+  scale_fill_gradient(
+    low = "#deebf7",
+    high = "#08519c",
+    na.value = "grey92",
+    name = "Number of Bills"
+  ) +
+  labs(
+    title = "2026 Anti-LGBTQ Bills Tracked by State",
+    subtitle = "Source: ACLU Legislative Tracker",
+    caption = "Map by Alejandra Dodero, 7 Dec., 2026"
+  ) +
+  theme(
+    legend.position = "right",
+    plot.title = element_text(face = "bold", size = 10),
+    plot.subtitle = element_text(color = "grey30")
+  )
+```
+
+```{r}
+lgbt_adults_by_state <- read.csv("C:/Users/allie/STAT 112/ds112-project-group-6/data/raw/lgbt_adults_by_state.csv")
+```
+
+```{r}
+library(usmap)
+library(ggplot2)
+library(dplyr)
+library(sf)
+library(readr)
+
+# 1. Read and clean the CSV data
+lgbt_data <- lgbt_adults_by_state %>%
+  filter(Location != "United States") %>%
+  mutate(
+    # Remove asterisks from state names and standardize D.C. to match usmap
+    state = gsub("\\*", "", Location),
+    state = ifelse(state == "D.C.", "District of Columbia", state),
+    # Convert formatted string ("1,549,600") to numeric
+    lgbt_count = as.numeric(gsub(",", "", `NUMBER.OF.LGBT.ADULTS`))
+  ) %>%
+  select(state, lgbt_count)
+
+# 2. Get US state geometries in usmap's exact projection and compute centroids
+state_centroids <- us_map(regions = "states") %>%
+  st_centroid() %>%
+  left_join(lgbt_data, by = c("full" = "state"))
+
+# 3. Plot the choropleth basemap + proportional symbol layer
+plot_usmap(data = bills_by_state, values = "bill_count", color = "gray40", linewidth = 0.3) +
+  scale_fill_gradient(
+    low = "#deebf7",
+    high = "#08519c",
+    na.value = "grey92",
+    name = "Number of Bills"
+  ) +
+  # Add proportional symbols
+  geom_sf(
+    data = state_centroids,
+    aes(size = lgbt_count),
+    shape = 21,                # Circle with separate fill and border
+    fill = "#e6550d",          # Contrasting warm orange-red against blue basemap
+    color = "white",           # Thin white outline separates overlapping circles
+    stroke = 0.4,
+    alpha = 0.75
+  ) +
+  scale_size_area(
+    max_size = 11,             # Adjust max circle radius as needed
+    name = "LGBT Adults",
+    labels = scales::comma
+  ) +
+  labs(
+    title = "2026 Anti-LGBTQ Bills Tracked by State",
+    subtitle = "Source: ACLU Legislative Tracker & Williams Institute",
+    caption = "Map by Alejandra Dodero, 7 Dec., 2026"
+  ) +
+  theme(
+    legend.position = "right",
+    plot.title = element_text(face = "bold", size = 10),
+    plot.subtitle = element_text(color = "grey30")
+  )
+```
+
