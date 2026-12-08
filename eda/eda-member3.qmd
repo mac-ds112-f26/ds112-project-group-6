@@ -1,12 +1,12 @@
 ---
-title: "Member 3 Dhara G."
+title: "Dhara G."
 ---
 
 Your exploratory data analysis of the team datasets go here.
 ```{r}
 library(dplyr)
 library(ggplot2)
-install.packages("usmap")
+#install.packages("usmap")
 library(tidyverse)
 library(usmap)
 trans_pop <-read.csv("williams_institute_transgender_population_estimates_aug2025.csv")
