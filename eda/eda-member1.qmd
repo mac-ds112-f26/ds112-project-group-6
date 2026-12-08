@@ -6,6 +6,7 @@ Your exploratory data analysis of the team datasets go here.
 ```{r}
 library(tidyverse)
 
+
 legislation_data <- read_csv("C:/Users/allie/STAT 112/ds112-project-group-6/data/raw/legislation-tracker_2026-11-17_12-41.csv")
 ```
 
