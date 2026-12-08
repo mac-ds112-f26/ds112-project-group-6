@@ -123,4 +123,352 @@ print(p_table)
 
 #In Washington State, which was a blue state in 2024, the majority of voters voted yes on a ballot measure that would prohibit those who are biologically male from competing in school sports that are reserved for females and it would also require students to provide a signed statement from a healthcare provider that verifies their biological sex based on reproductive anatomy, genetic makeup or natural testosterone levels.  
 
+```{r}
+map_data <- df %>%
+  mutate(
+    Yes_Pct_Num = as.numeric(str_remove(Yes_Percentage, "%")),
+    state = tolower(State),
+    Measure_Line = paste0(
+      Measure, ": ", Yes_Percentage, " Yes (", scales::comma(Yes_Votes), ") | ",
+      No_Percentage, " No (", scales::comma(No_Votes), ")"
+    )
+  ) %>%
+  group_by(state, State) %>%
+  summarize(
+    Avg_Yes_Pct = mean(Yes_Pct_Num, na.rm = TRUE),
+    Full_Label = paste0(first(State), "\n", paste(Measure_Line, collapse = "\n")),
+    .groups = "drop"
+  ) %>%
+  mutate(
+    State_Group = case_when(
+      State %in% c("Wisconsin", "Vermont", "Virginia") ~ "Group 1 (WI, VT, VA)",
+      State %in% c("Colorado", "Washington", "Arizona") ~ "Group 2 (CO, WA, AZ)",
+      TRUE ~ "Other"
+    )
+  )
+
+state_coords <- us_map() %>%
+  inner_join(map_data, by = c("full" = "state")) %>%
+  mutate(centroid = sf::st_centroid(geom)) %>%
+  mutate(
+    x = sf::st_coordinates(centroid)[, 1],
+    y = sf::st_coordinates(centroid)[, 2]
+  ) %>%
+  sf::st_drop_geometry()
+
+p_map <- plot_usmap(data = map_data, values = "State_Group", color = "white", linewidth = 0.5) +
+  scale_fill_manual(
+    values = c(
+      "Group 1 (WI, VT, VA)" = "#08519c", # Dark Blue
+      "Group 2 (CO, WA, AZ)" = "#e6550d", # Burnt Orange
+      "Other" = "#9ecae1"                 # Light Blue
+    ),
+    na.value = "#f2f2f2",
+    name = "State Group"
+  ) +
+  geom_label_repel(
+    data = state_coords,
+    aes(x = x, y = y, label = Full_Label),
+    size = 2.6,
+    fontface = "bold",
+    fill = alpha("white", 0.9),
+    box.padding = 0.6,
+    point.padding = 0.3,
+    min.segment.length = 0,
+    segment.color = "gray30",
+    max.overlaps = Inf
+  ) +
+  labs(
+    title = "2026 State Ballot Measure Results",
+    subtitle = "All measures, vote totals, and percentages displayed by state"
+  ) +
+  theme(
+    legend.position = "right",
+    plot.title = element_text(size = 16, face = "bold"),
+    plot.subtitle = element_text(size = 11, color = "gray30")
+  )
+
+p_table <- df %>%
+  mutate(
+    Yes_Votes = scales::comma(Yes_Votes),
+    No_Votes = scales::comma(No_Votes)
+  ) %>%
+  gt() %>%
+  tab_header(
+    title = md("**Complete 2026 Ballot Measure Details**"),
+    subtitle = "Includes descriptions, reporting percentages, and last updated timestamps"
+  ) %>%
+  cols_label(
+    State = "State",
+    Measure = "Measure",
+    Description = "Description",
+    Yes_Votes = "Yes Votes",
+    Yes_Percentage = "Yes %",
+    No_Votes = "No Votes",
+    No_Percentage = "No %",
+    Reporting_Percentage = "Reporting",
+    Last_Updated = "Last Updated"
+  ) %>%
+  cols_width(
+    Description ~ px(320),
+    Last_Updated ~ px(140)
+  ) %>%
+  tab_options(
+    table.font.size = px(11),
+    data_row.padding = px(4)
+  )
+
+print(p_map)
+print(p_table)
+```
+```{r}
+library(tidyverse)
+library(usmap)
+library(ggrepel)
+library(gt)
+
+# 1. Load the CSV dataset
+df <- read_csv("2026_ballot_measures (1).csv")
+
+# 2. Prepare map data with Missouri grouped alongside WI, VT, and VA
+map_data <- df %>%
+  mutate(
+    Yes_Pct_Num = as.numeric(str_remove(Yes_Percentage, "%")),
+    state = tolower(State),
+    Measure_Line = paste0(
+      Measure, ": ", Yes_Percentage, " Yes (", scales::comma(Yes_Votes), ") | ",
+      No_Percentage, " No (", scales::comma(No_Votes), ")"
+    )
+  ) %>%
+  group_by(state, State) %>%
+  summarize(
+    Avg_Yes_Pct = mean(Yes_Pct_Num, na.rm = TRUE),
+    Full_Label = paste0(first(State), "\n", paste(Measure_Line, collapse = "\n")),
+    .groups = "drop"
+  ) %>%
+  mutate(
+    State_Group = case_when(
+      State %in% c("Wisconsin", "Vermont", "Virginia", "Missouri") ~ "Group 1 (WI, VT, VA, MO)",
+      State %in% c("Colorado", "Washington", "Arizona") ~ "Group 2 (CO, WA, AZ)",
+      TRUE ~ "Other"
+    )
+  )
+
+# 3. Calculate centroids for state labels
+state_coords <- us_map() %>%
+  inner_join(map_data, by = c("full" = "state")) %>%
+  mutate(centroid = sf::st_centroid(geom)) %>%
+  mutate(
+    x = sf::st_coordinates(centroid)[, 1],
+    y = sf::st_coordinates(centroid)[, 2]
+  ) %>%
+  sf::st_drop_geometry()
+
+# 4. Build the map
+p_map <- plot_usmap(data = map_data, values = "State_Group", color = "white", linewidth = 0.5) +
+  scale_fill_manual(
+    values = c(
+      "Group 1 (WI, VT, VA, MO)" = "#08519c", # Dark Blue
+      "Group 2 (CO, WA, AZ)"     = "#e6550d", # Burnt Orange
+      "Other"                    = "#9ecae1"  # Light Blue
+    ),
+    na.value = "#f2f2f2",
+    name = "State Group"
+  ) +
+  geom_label_repel(
+    data = state_coords,
+    aes(x = x, y = y, label = Full_Label),
+    size = 2.6,
+    fontface = "bold",
+    fill = alpha("white", 0.9),
+    box.padding = 0.6,
+    point.padding = 0.3,
+    min.segment.length = 0,
+    segment.color = "gray30",
+    max.overlaps = Inf
+  ) +
+  labs(
+    title = "2026 State Ballot Measure Results",
+    subtitle = "All measures, vote totals, and percentages displayed by state"
+  ) +
+  theme(
+    legend.position = "right",
+    plot.title = element_text(size = 16, face = "bold"),
+    plot.subtitle = element_text(size = 11, color = "gray30")
+  )
+
+# 5. Build the summary table (with clean formatting for Missouri's NA fields)
+p_table <- df %>%
+  mutate(
+    Yes_Votes = scales::comma(Yes_Votes),
+    No_Votes = scales::comma(No_Votes)
+  ) %>%
+  gt() %>%
+  sub_missing(
+    columns = c(Reporting_Percentage, Last_Updated),
+    missing_text = "—"
+  ) %>%
+  tab_header(
+    title = md("**Complete 2026 Ballot Measure Details**"),
+    subtitle = "Includes descriptions, reporting percentages, and last updated timestamps"
+  ) %>%
+  cols_label(
+    State = "State",
+    Measure = "Measure",
+    Description = "Description",
+    Yes_Votes = "Yes Votes",
+    Yes_Percentage = "Yes %",
+    No_Votes = "No Votes",
+    No_Percentage = "No %",
+    Reporting_Percentage = "Reporting",
+    Last_Updated = "Last Updated"
+  ) %>%
+  cols_width(
+    Description ~ px(320),
+    Last_Updated ~ px(140)
+  ) %>%
+  tab_options(
+    table.font.size = px(11),
+    data_row.padding = px(4)
+  )
+
+print(p_map)
+print(p_table)
+```
+
+```{r}
+library(tidyverse)
+library(usmap)
+library(ggrepel)
+library(gt)
+
+# 1. Load the CSV dataset and create the Outcome variable
+df <- read_csv("2026_ballot_measures (1).csv") %>%
+  mutate(
+    Outcome = if_else(Yes_Votes > No_Votes, "Voted Yes", "Voted No")
+  )
+
+# 2. Prepare map data with Pro-LGBTQ / Anti-LGBTQ groups and Outcome
+map_data <- df %>%
+  mutate(
+    Yes_Pct_Num = as.numeric(str_remove(Yes_Percentage, "%")),
+    state = tolower(State),
+    Measure_Line = paste0(
+      Measure, " [", Outcome, "]: ", Yes_Percentage, " Yes (", scales::comma(Yes_Votes), ") | ",
+      No_Percentage, " No (", scales::comma(No_Votes), ")"
+    )
+  ) %>%
+  group_by(state, State) %>%
+  summarize(
+    Avg_Yes_Pct = mean(Yes_Pct_Num, na.rm = TRUE),
+    State_Outcome = if_else(all(Outcome == "Voted Yes"), "Voted Yes", "Voted No"),
+    Full_Label = paste0(first(State), "\n", paste(Measure_Line, collapse = "\n")),
+    .groups = "drop"
+  ) %>%
+  mutate(
+    State_Group = case_when(
+      State %in% c("Wisconsin", "Vermont", "Virginia", "Missouri") ~ "Pro-LGBTQ",
+      State %in% c("Colorado", "Washington", "Arizona") ~ "Anti-LGBTQ",
+      TRUE ~ "Other"
+    )
+  )
+
+# 3. Calculate centroids for state labels
+state_coords <- us_map() %>%
+  inner_join(map_data, by = c("full" = "state")) %>%
+  mutate(centroid = sf::st_centroid(geom)) %>%
+  mutate(
+    x = sf::st_coordinates(centroid)[, 1],
+    y = sf::st_coordinates(centroid)[, 2]
+  ) %>%
+  sf::st_drop_geometry()
+
+# 4. Build the map
+p_map <- plot_usmap(data = map_data, values = "State_Group", color = "white", linewidth = 0.5) +
+  scale_fill_manual(
+    values = c(
+      "Pro-LGBTQ"  = "#08519c", # Dark Blue
+      "Anti-LGBTQ" = "#e6550d", # Burnt Orange
+      "Other"      = "#9ecae1"  # Light Blue
+    ),
+    na.value = "#f2f2f2",
+    name = "Measure Category"
+  ) +
+  geom_label_repel(
+    data = state_coords,
+    aes(x = x, y = y, label = Full_Label, color = State_Outcome),
+    size = 2.6,
+    fontface = "bold",
+    fill = alpha("white", 0.92),
+    box.padding = 0.6,
+    point.padding = 0.3,
+    min.segment.length = 0,
+    segment.color = "gray30",
+    max.overlaps = Inf
+  ) +
+  scale_color_manual(
+    values = c(
+      "Voted Yes" = "#1b7837", # Forest Green border/text for Voted Yes
+      "Voted No"  = "#b2182b"  # Crimson border/text for Voted No
+    ),
+    name = "Ballot Outcome"
+  ) +
+  labs(
+    title = "2026 State Ballot Measure Results",
+    subtitle = "every state voted Yes except for Missouri, which voted No"
+  ) +
+  theme(
+    legend.position = "right",
+    plot.title = element_text(size = 16, face = "bold"),
+    plot.subtitle = element_text(size = 11, color = "gray30")
+  )
+
+# 5. Build the summary table including the new Outcome column
+p_table <- df %>%
+  mutate(
+    Yes_Votes = scales::comma(Yes_Votes),
+    No_Votes = scales::comma(No_Votes)
+  ) %>%
+  select(State, Measure, Outcome, Description, Yes_Votes, Yes_Percentage, No_Votes, No_Percentage, Reporting_Percentage, Last_Updated) %>%
+  gt() %>%
+  sub_missing(
+    columns = c(Reporting_Percentage, Last_Updated),
+    missing_text = "—"
+  ) %>%
+  tab_style(
+    style = cell_text(color = "#1b7837", weight = "bold"),
+    locations = cells_body(columns = Outcome, rows = Outcome == "Voted Yes")
+  ) %>%
+  tab_style(
+    style = cell_text(color = "#b2182b", weight = "bold"),
+    locations = cells_body(columns = Outcome, rows = Outcome == "Voted No")
+  ) %>%
+  tab_header(
+    title = md("**Complete 2026 Ballot Measure Details**"),
+    subtitle = "Includes outcomes, descriptions, reporting percentages, and last updated timestamps"
+  ) %>%
+  cols_label(
+    State = "State",
+    Measure = "Measure",
+    Outcome = "Result",
+    Description = "Description",
+    Yes_Votes = "Yes Votes",
+    Yes_Percentage = "Yes %",
+    No_Votes = "No Votes",
+    No_Percentage = "No %",
+    Reporting_Percentage = "Reporting",
+    Last_Updated = "Last Updated"
+  ) %>%
+  cols_width(
+    Description ~ px(300),
+    Last_Updated ~ px(140)
+  ) %>%
+  tab_options(
+    table.font.size = px(11),
+    data_row.padding = px(4)
+  )
+
+print(p_map)
+print(p_table)
+```
 
