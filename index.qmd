@@ -16,19 +16,22 @@ How do LGBTQ demographic patterns play a role?
 #Julia"s Code/Map
 
 
-
+```{r}
+library(readr)
+X2026_ballot_measures_v2 <- read_csv("data/raw/2026_ballot_measures-v2.csv")
+View(X2026_ballot_measures_v2)
+```
 
 
 
 ```{r}
-<<<<<<< Updated upstream
-
 library(tidyverse)
 library(usmap)
 library(ggrepel)
 library(gt)
 
-df <- read_csv("/Users/juliabloise/Documents/ds112-project-group-6/eda/2026_ballot_measures (1).csv") %>%
+
+df <- read_csv("data/raw/2026_ballot_measures-v2.csv") %>%
   mutate(
     Outcome = if_else(Yes_Votes > No_Votes, "Voted Yes", "Voted No")
   )
@@ -156,13 +159,14 @@ p_table <- df %>%
 print(p_map)
 print(p_table)
 ```
-=======
+
+```{r}
 library(tidyverse)
 
 
-legislation_data <- read_csv("C:/Users/allie/STAT 112/ds112-project-group-6/data/raw/legislation-tracker_2026-11-17_12-41.csv")
->>>>>>> Stashed changes
+legislation_data <- read_csv("data/raw/legislation-tracker_2026-11-17_12-41.csv")
 ```
+
 
 ::: {.callout-note title="Note"}
 This data is from the ACLU, tracking anti-LGBTQ legislation on the ballot in the 2026 midterms.
