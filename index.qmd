@@ -163,15 +163,21 @@ library(tidyverse)
 library(usmap)
 library(ggrepel)
 library(gt)
+library(dplyr)
 
-
- X2026_ballot_measures_v2 <- read_csv("data/raw/2026_ballot_measures-v2.csv") %>%
+X2026_ballot_measures_v2 <- read_csv("data/raw/2026_ballot_measures-v2.csv", show_col_types = FALSE) %>%
   mutate(
     Outcome = if_else(Yes_Votes > No_Votes, "Voted Yes", "Voted No")
   )
 
+```
 
-map_data <-  X2026_ballot_measures_v2 %>%
+::: {.callout-note title="Note"}
+This data is from BallotPedia, it is every state that had ballot measures that were concerned with LGBTQ rights. It also has the data of what the majority of voters voted in each state represented in the data (Colorado, Arizona, Wisconsin, Washington, Missourri, Virginia, and Vermont). 
+:::
+
+```{r}
+map_data <- X2026_ballot_measures_v2  %>%
   mutate(
     Yes_Pct_Num = as.numeric(str_remove(Yes_Percentage, "%")),
     state = tolower(State),
@@ -194,8 +200,9 @@ map_data <-  X2026_ballot_measures_v2 %>%
       TRUE ~ "Other"
     )
   )
+```
 
-
+```{r}
 state_coords <- us_map() %>%
   inner_join(map_data, by = c("full" = "state")) %>%
   mutate(centroid = sf::st_centroid(geom)) %>%
@@ -204,9 +211,10 @@ state_coords <- us_map() %>%
     y = sf::st_coordinates(centroid)[, 2]
   ) %>%
   sf::st_drop_geometry()
+```
 
-
-p_map <- plot_usmap(data = map_data, values = "State_Group", color = "gray40", linewidth = 0.5) +
+```{r}
+p_map <- plot_usmap(data = map_data, values = "State_Group", color = "black", linewidth = 0.5) +
   scale_fill_manual(
     values = c(
       "Pro-LGBTQ"  = "#08519c", # Dark Blue
@@ -237,16 +245,17 @@ p_map <- plot_usmap(data = map_data, values = "State_Group", color = "gray40", l
   ) +
   labs(
     title = "2026 State Ballot Measure Results",
-    subtitle = "every state voted Yes except for Missouri, which voted No"
+    subtitle = "Fill color shows measure category; label color & tags show Yes/No outcome"
   ) +
   theme(
     legend.position = "right",
     plot.title = element_text(size = 16, face = "bold"),
     plot.subtitle = element_text(size = 11, color = "gray30")
   )
+```
 
-
-p_table <-  X2026_ballot_measures_v2 %>%
+```{r}
+p_table <- X2026_ballot_measures_v2 %>%
   mutate(
     Yes_Votes = scales::comma(Yes_Votes),
     No_Votes = scales::comma(No_Votes)
@@ -289,7 +298,13 @@ p_table <-  X2026_ballot_measures_v2 %>%
     table.font.size = px(11),
     data_row.padding = px(4)
   )
+
+print(p_map)
 ```
+
+::: {.callout-note title="Summary"}
+The states represented all had some sort of ballot measure that was related to LGBTQ+ rights, the orange states (Washington, Colorado, and Arizona) all had Anti-LGBTQ+ measures that majority of voters voted yes on. Three of the blue states (Virginia, Vermont, and Wisconsin) all had pro-LGBTQ+ legislation that majority of voters voted yes on. The fourth blue state, Missouri, had an anti-LGBTQ+ ballot measure but the majority of voters voted no on it.  Data is from BallotPedia . 
+:::
 
 #Dhara Summary
 
