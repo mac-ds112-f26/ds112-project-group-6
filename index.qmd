@@ -7,6 +7,12 @@ Your report goes here.
 #Julia"s Code/Map
 
 
+```{r}
+library(readr)
+X2026_ballot_measures_v2 <- read_csv("data/raw/2026_ballot_measures-v2.csv")
+View(X2026_ballot_measures_v2)
+```
+
 
 
 ```{r}
@@ -16,7 +22,8 @@ library(usmap)
 library(ggrepel)
 library(gt)
 
-df <- read_csv("/Users/juliabloise/Documents/ds112-project-group-6/eda/2026_ballot_measures (1).csv") %>%
+
+df <- read_csv("data/raw/2026_ballot_measures-v2.csv") %>%
   mutate(
     Outcome = if_else(Yes_Votes > No_Votes, "Voted Yes", "Voted No")
   )
