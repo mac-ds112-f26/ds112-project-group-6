@@ -10,8 +10,8 @@ library(ggplot2)
 library(tidyverse)
 library(usmap)
 
-trans_pop<- read.csv("/Users/dharagreenberg/Documents/GitHub/ds112-project-group-6/eda/williams_institute_transgender_population_estimates_aug2025.csv")
-midterms_outcomes <-read.csv("/Users/dharagreenberg/Documents/GitHub/ds112-project-group-6/eda/2026_ballot_measures_contributions.csv")
+trans_pop<- read.csv("/Users/dharagreenberg/Documents/GitHub/ds112-project-group-6/data/raw/williams_institute_transgender_population_estimates_aug2025.csv")
+midterms_outcomes <-read.csv("/Users/dharagreenberg/Documents/GitHub/ds112-project-group-6/data/raw/2026_ballot_measures_contributions.csv")
 ```
 
 ```{r}
@@ -41,3 +41,4 @@ plot_usmap(data = map_df, values = "Total_13Plus_Count", color = "gray40") +
   theme(legend.position = "right", plot.title = element_text(face = "bold", size = 14))
 ```
 
+{{< video eda/Presentation.mp4 >}}

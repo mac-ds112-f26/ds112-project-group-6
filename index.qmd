@@ -23,6 +23,7 @@ library(tidyverse)
 legislation_data <- read_csv("data/raw/legislation-tracker_2026-11-17_12-41.csv")
 ```
 
+
 ::: {.callout-note title="Note"}
 This data is from the ACLU, tracking anti-LGBTQ legislation on the ballot in the 2026 midterms.
 The units of observation are individual bills.
@@ -32,6 +33,7 @@ There are 532 bills and 7 information variables for each.
 ##Part 2: Visualizations
 
 ```{r}
+
 bills_by_state <- legislation_data %>%
   rename(state = State) %>%
   group_by(state) %>%
@@ -165,6 +167,8 @@ library(ggrepel)
 library(gt)
 library(dplyr)
 
+
+df <- read_csv("/Users/juliabloise/Documents/ds112-project-group-6/eda/2026_ballot_measures (1).csv") %>%
 X2026_ballot_measures_v2 <- read_csv("data/raw/2026_ballot_measures-v2.csv", show_col_types = FALSE) %>%
   mutate(
     Outcome = if_else(Yes_Votes > No_Votes, "Voted Yes", "Voted No")
@@ -302,6 +306,25 @@ p_table <- X2026_ballot_measures_v2 %>%
 print(p_map)
 ```
 
+
+Dhara Summary
+
+Your exploratory data analysis of the team datasets go here.
+```{r}
+library(dplyr)
+library(ggplot2)
+#install.packages("usmap")
+library(tidyverse)
+library(usmap)
+setwd("/Users/dharagreenberg/Documents/GitHub/ds112-project-group-6/data/raw")
+```
+
+
+```{r}
+trans_pop <- read.csv("williams_institute_transgender_population_estimates_aug2025.csv")
+midterms_outcomes <- read.csv("2026_ballot_measures_contributions.csv")
+```
+
 ::: {.callout-note title="Summary"}
 The states represented all had some sort of ballot measure that was related to LGBTQ+ rights, the orange states (Washington, Colorado, and Arizona) all had Anti-LGBTQ+ measures that majority of voters voted yes on. Three of the blue states (Virginia, Vermont, and Wisconsin) all had pro-LGBTQ+ legislation that majority of voters voted yes on. The fourth blue state, Missouri, had an anti-LGBTQ+ ballot measure but the majority of voters voted no on it.  Data is from BallotPedia . 
 :::
@@ -315,6 +338,7 @@ library(tidyverse)
 library(usmap)
 trans_pop <-read.csv("data/raw/williams_institute_transgender_population_estimates_aug2025.csv")
 midterms_outcomes <-read.csv("data/raw/2026_ballot_measures_contributions.csv")
+
 ```
 
 ```{r}
@@ -336,12 +360,17 @@ plot_usmap(data = map_df, values = "Total_13Plus_Count", color = "gray40") +
   scale_fill_viridis_c(
     name = "Trans Population (13+)",
     labels = scales::comma,
-    na.value = "gray92") +
+    na.value = "gray92") +  
+  scale_fill_viridis_c(option = "plasma", direction = -1) +
   labs(
     title = "Anti-Trans Legislation and Estimated Transgender Population 2026",
-    subtitle = "Sources: Ballotpedia and the Williams Institute at UCLA", caption = "Map by Dhara Greenberg, updated 12/7/26"
-  ) +
-  theme(legend.position = "right", plot.title = element_text(face = "bold", size = 14))
+    subtitle = "Sources: Ballotpedia and the Williams Institute at UCLA", caption = "Map by Dhara Greenberg, updated 12/7/26") + theme(legend.position = "right", plot.title = element_text(face = "bold", size = 14))
 ```
 
-There is seemingly no relationship between a state’s transgender population and whether there is anti-transgender legislation voted on in the 2026 elections.
+There is seemingly no relationship between a state’s transgender population and whether there is anti-transgender legislation voted on in the 2026 elections. 
+
+
+#Watch our Video!
+
+{{< video eda/Presentation.mp4 >}}
+
