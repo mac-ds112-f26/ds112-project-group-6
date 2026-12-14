@@ -159,25 +159,19 @@ Something interesting here is that states like Missouri and Tennessee have relat
 #Julia Summary
 
 ```{r}
-library(readr)
-X2026_ballot_measures_v2 <- read_csv("data/raw/2026_ballot_measures-v2.csv")
-View(X2026_ballot_measures_v2)
-```
-
-```{r}
 library(tidyverse)
 library(usmap)
 library(ggrepel)
 library(gt)
 
 
-df <- read_csv("data/raw/2026_ballot_measures-v2.csv") %>%
+ X2026_ballot_measures_v2 <- read_csv("data/raw/2026_ballot_measures-v2.csv") %>%
   mutate(
     Outcome = if_else(Yes_Votes > No_Votes, "Voted Yes", "Voted No")
   )
 
 
-map_data <- df %>%
+map_data <-  X2026_ballot_measures_v2 %>%
   mutate(
     Yes_Pct_Num = as.numeric(str_remove(Yes_Percentage, "%")),
     state = tolower(State),
@@ -252,7 +246,7 @@ p_map <- plot_usmap(data = map_data, values = "State_Group", color = "gray40", l
   )
 
 
-p_table <- df %>%
+p_table <-  X2026_ballot_measures_v2 %>%
   mutate(
     Yes_Votes = scales::comma(Yes_Votes),
     No_Votes = scales::comma(No_Votes)
