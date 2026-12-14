@@ -167,9 +167,7 @@ library(ggrepel)
 library(gt)
 library(dplyr)
 
-
-df <- read_csv("/Users/juliabloise/Documents/ds112-project-group-6/eda/2026_ballot_measures (1).csv") %>%
-X2026_ballot_measures_v2 <- read_csv("data/raw/2026_ballot_measures-v2.csv", show_col_types = FALSE) %>%
+X2026_ballot_measures_v2 <- read_csv("https://raw.githubusercontent.com/mac-ds112-f26/ds112-project-group-6/refs/heads/main/2026_ballot_measures-v2.csv") %>%
   mutate(
     Outcome = if_else(Yes_Votes > No_Votes, "Voted Yes", "Voted No")
   )
