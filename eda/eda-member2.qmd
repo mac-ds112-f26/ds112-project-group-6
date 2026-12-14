@@ -168,7 +168,7 @@ state_coords <- us_map() %>%
   sf::st_drop_geometry()
 
 
-p_map <- plot_usmap(data = map_data, values = "State_Group", color = "white", linewidth = 0.5) +
+p_map <- plot_usmap(data = map_data, values = "State_Group", color = "gray40", linewidth = 0.5) +
   scale_fill_manual(
     values = c(
       "Pro-LGBTQ"  = "#08519c", # Dark Blue
@@ -255,4 +255,3 @@ p_table <- df %>%
 print(p_map)
 print(p_table)
 ```
-
