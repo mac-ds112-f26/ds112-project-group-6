@@ -9,8 +9,9 @@ library(ggplot2)
 #install.packages("usmap")
 library(tidyverse)
 library(usmap)
-trans_pop <-read.csv("williams_institute_transgender_population_estimates_aug2025.csv")
-midterms_outcomes <-read.csv("2026_ballot_measures_contributions.csv")
+
+trans_pop<- read.csv("/Users/dharagreenberg/Documents/GitHub/ds112-project-group-6/eda/williams_institute_transgender_population_estimates_aug2025.csv")
+midterms_outcomes <-read.csv("/Users/dharagreenberg/Documents/GitHub/ds112-project-group-6/eda/2026_ballot_measures_contributions.csv")
 ```
 
 ```{r}
