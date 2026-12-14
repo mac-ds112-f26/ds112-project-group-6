@@ -12,7 +12,6 @@ Your report goes here.
 
 
 ```{r}
-
 library(tidyverse)
 library(usmap)
 library(ggrepel)
@@ -157,8 +156,10 @@ library(ggplot2)
 #install.packages("usmap")
 library(tidyverse)
 library(usmap)
-trans_pop <-read.csv("eda/williams_institute_transgender_population_estimates_aug2025.csv")
-midterms_outcomes <-read.csv("eda/2026_ballot_measures_contributions.csv")
+setwd("/Users/dharagreenberg/Documents/GitHub/ds112-project-group-6/data/raw")
+
+trans_pop <- read.csv("williams_institute_transgender_population_estimates_aug2025.csv")
+midterms_outcomes <- read.csv("2026_ballot_measures_contributions.csv")
 ```
 
 ```{r}
@@ -180,12 +181,12 @@ plot_usmap(data = map_df, values = "Total_13Plus_Count", color = "gray40") +
   scale_fill_viridis_c(
     name = "Trans Population (13+)",
     labels = scales::comma,
-    na.value = "gray92") +
+    na.value = "gray92") +  
+  scale_fill_viridis_c(option = "plasma", direction = -1) +
   labs(
     title = "Anti-Trans Legislation and Estimated Transgender Population 2026",
-    subtitle = "Sources: Ballotpedia and the Williams Institute at UCLA", caption = "Map by Dhara Greenberg, updated 12/7/26"
-  ) +
-  theme(legend.position = "right", plot.title = element_text(face = "bold", size = 14))
+    subtitle = "Sources: Ballotpedia and the Williams Institute at UCLA", caption = "Map by Dhara Greenberg, updated 12/7/26") + theme(legend.position = "right", plot.title = element_text(face = "bold", size = 14))
 ```
 
 There is seemingly no relationship between a state’s transgender population and whether there is anti-transgender legislation voted on in the 2026 elections. 
+  library(ggplot2)# Options: "viridis", "magma", "inferno", "plasma", "cividis"
