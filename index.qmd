@@ -2,7 +2,16 @@
 title: "Report"
 ---
 
-Your report goes here.
+#Introduction
+
+::: {.callout-note title="Research Question"}
+How does anti-LGBTQ legislation look on the national scale in this year’s midterms?
+How do LGBTQ demographic patterns play a role?
+:::
+
+#Allie Summary
+
+##Part 1: ACLU Data
 
 #Julia"s Code/Map
 
@@ -12,6 +21,7 @@ Your report goes here.
 
 
 ```{r}
+<<<<<<< Updated upstream
 
 library(tidyverse)
 library(usmap)
@@ -146,15 +156,154 @@ p_table <- df %>%
 print(p_map)
 print(p_table)
 ```
+=======
+library(tidyverse)
+
+
+legislation_data <- read_csv("C:/Users/allie/STAT 112/ds112-project-group-6/data/raw/legislation-tracker_2026-11-17_12-41.csv")
+>>>>>>> Stashed changes
 ```
 
-Dhara Summary
+::: {.callout-note title="Note"}
+This data is from the ACLU, tracking anti-LGBTQ legislation on the ballot in the 2026 midterms.
+The units of observation are individual bills.
+There are 532 bills and 7 information variables for each.
+:::
 
-Your exploratory data analysis of the team datasets go here.
+##Part 2: Visualizations
+
+```{r}
+bills_by_state <- legislation_data %>%
+  rename(state = State) %>%
+  group_by(state) %>%
+  summarise(bill_count = n(), .groups = "drop") %>%
+  arrange(desc(bill_count))  %>%
+  slice_head(n = 10)
+ggplot(bills_by_state, aes(x = reorder(state, bill_count), y = bill_count)) +
+  geom_col(fill = "#1f78b4") +
+  geom_text(aes(label = bill_count), hjust = -0.2, size = 3) +
+  coord_flip() +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.1))) +
+  labs(
+    title = "Top 10 States by 2026 Anti-LGBTQ+ Bills Tracked",
+    subtitle = "Source: ACLU Legislative Tracker",
+    x = NULL,
+    y = "Number of Bills"
+  ) +
+  theme_minimal()
+```
+
+::: {.callout-note title="Summary"}
+This graph shows how Oklahoma leads in the most anti-LGBTQ legislation, followed by West Virginia, Missouri, and more.
+:::
+
+```{r}
+lgbt_adults_by_state <- read.csv("C:/Users/allie/STAT 112/ds112-project-group-6/data/raw/lgbt_adults_by_state.csv")
+```
+
 ```{r}
 library(dplyr)
 library(ggplot2)
-#install.packages("usmap")
+library(usmap)
+
+bills_by_state <- legislation_data %>%
+  rename(state = State) %>%
+  group_by(state) %>%
+  summarise(bill_count = n(), .groups = "drop")
+
+plot_usmap(data = bills_by_state, values = "bill_count", color = "gray40", linewidth = 0.3) +
+  scale_fill_gradient(
+    low = "#deebf7",
+    high = "#08519c",
+    na.value = "grey92",
+    name = "Number of Bills"
+  ) +
+  labs(
+    title = "2026 Anti-LGBTQ Bills Tracked by State",
+    subtitle = "Source: ACLU Legislative Tracker",
+    caption = "Map by Alejandra Dodero, 7 Dec., 2026"
+  ) +
+  theme(
+    legend.position = "right",
+    plot.title = element_text(face = "bold", size = 10),
+    plot.subtitle = element_text(color = "grey30")
+  )
+```
+
+::: {.callout-note title="Summary"}
+This map visualizes the same data from the former viz, but it is much more effective because it shows the amount of bills in a shaded choropleth.
+It is much easier to see the data this way.
+Some states like Texas had no anti-LGBTQ bills on the ballot in 2026, though it is important to note that many of these already have many anti-LGBTQ laws in place.
+:::
+
+```{r}
+library(usmap)
+library(ggplot2)
+library(dplyr)
+library(sf)
+library(readr)
+
+lgbt_data <- lgbt_adults_by_state %>%
+  filter(Location != "United States") %>%
+  mutate(
+    state = gsub("\\*", "", Location),
+    state = ifelse(state == "D.C.", "District of Columbia", state),
+    lgbt_count = as.numeric(gsub(",", "", `NUMBER.OF.LGBT.ADULTS`))
+  ) %>%
+  select(state, lgbt_count)
+
+state_centroids <- us_map(regions = "states") %>%
+  st_centroid() %>%
+  left_join(lgbt_data, by = c("full" = "state"))
+
+plot_usmap(data = bills_by_state, values = "bill_count", color = "gray40", linewidth = 0.3) +
+  scale_fill_gradient(
+    low = "#deebf7",
+    high = "#08519c",
+    na.value = "grey92",
+    name = "Number of Bills"
+  ) +
+  geom_sf(
+    data = state_centroids,
+    aes(size = lgbt_count),
+    shape = 21,                
+    fill = "#e6550d",
+    color = "white",
+    stroke = 0.4,
+    alpha = 0.75
+  ) +
+  scale_size_area(
+    max_size = 11,
+    name = "LGBT Adults",
+    labels = scales::comma
+  ) +
+  labs(
+    title = "2026 Anti-LGBTQ Bills Tracked by State",
+    subtitle = "Source: ACLU Legislative Tracker & Williams Institute",
+    caption = "Map by Alejandra Dodero, 7 Dec., 2026"
+  ) +
+  theme(
+    legend.position = "right",
+    plot.title = element_text(face = "bold", size = 10),
+    plot.subtitle = element_text(color = "grey30")
+  )
+```
+
+::: {.callout-note title="Summary"}
+This map visualizes the same data from the former viz, but adds on another layer of data from the UCLA Williams Institute.
+This data tracks the raw count estimates of LGBT adults per state.
+It was published in December 2023 by Flores & Conron, but also pulls from population estimates from past years.
+
+Something interesting here is that states like Missouri and Tennessee have relatively high populations of LGBT adults and simultaneously the highest number of anti-LGBTQ legislation.
+:::
+
+#Julia Summary
+
+#Dhara Summary
+
+```{r}
+library(dplyr)
+library(ggplot2)
 library(tidyverse)
 library(usmap)
 trans_pop <-read.csv("eda/williams_institute_transgender_population_estimates_aug2025.csv")
@@ -188,4 +337,4 @@ plot_usmap(data = map_df, values = "Total_13Plus_Count", color = "gray40") +
   theme(legend.position = "right", plot.title = element_text(face = "bold", size = 14))
 ```
 
-There is seemingly no relationship between a state’s transgender population and whether there is anti-transgender legislation voted on in the 2026 elections. 
+There is seemingly no relationship between a state’s transgender population and whether there is anti-transgender legislation voted on in the 2026 elections.
