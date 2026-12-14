@@ -57,7 +57,7 @@ This graph shows how Oklahoma leads in the most anti-LGBTQ legislation, followed
 :::
 
 ```{r}
-lgbt_adults_by_state <- read.csv("C:/Users/allie/STAT 112/ds112-project-group-6/data/raw/lgbt_adults_by_state.csv")
+lgbt_adults_by_state <- read.csv("data/raw/lgbt_adults_by_state.csv")
 ```
 
 ```{r}
