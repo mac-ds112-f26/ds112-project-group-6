@@ -6,8 +6,7 @@ Your exploratory data analysis of the team datasets go here.
 ```{r}
 library(tidyverse)
 
-
-legislation_data <- read_csv("C:/Users/allie/STAT 112/ds112-project-group-6/data/raw/legislation-tracker_2026-11-17_12-41.csv")
+legislation_data <- read_csv("../data/raw/legislation-tracker_2026-11-17_12-41.csv")
 ```
 
 #Milestone 4: EDA
@@ -200,7 +199,8 @@ plot_usmap(data = bills_by_state, values = "bill_count", color = "gray40", linew
 ```
 
 ```{r}
-lgbt_adults_by_state <- read.csv("C:/Users/allie/STAT 112/ds112-project-group-6/data/raw/lgbt_adults_by_state.csv")
+lgbt_adults_by_state <- read_csv("../data/raw/lgbt_adults_by_state.csv")
+
 ```
 
 ```{r}
@@ -215,7 +215,7 @@ lgbt_data <- lgbt_adults_by_state %>%
   mutate(
     state = gsub("\\*", "", Location),
     state = ifelse(state == "D.C.", "District of Columbia", state),
-    lgbt_count = as.numeric(gsub(",", "", `NUMBER.OF.LGBT.ADULTS`))
+    lgbt_count = as.numeric(gsub(",", "", `NUMBER OF LGBT ADULTS`))
   ) %>%
   select(state, lgbt_count)
 
