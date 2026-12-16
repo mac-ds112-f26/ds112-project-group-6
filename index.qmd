@@ -5,24 +5,35 @@ editor:
     wrap: sentence
 ---
 
-#Introduction
+## Introduction
 
-::: {.callout-note title="Research Question"}
-How does anti-LGBTQ legislation look on the national scale in this year’s midterms?
+![](style/Gessen-LGBTSCOTUS-1.jpg){fig-align="center"}
+
+### Research Question
+
+How did anti-LGBTQ legislation look on the national scale in this year’s midterms?
 How do LGBTQ demographic patterns play a role?
-:::
 
-#Allie Summary
+### Background
 
-##Part 1: ACLU Data
+In our project, we are defining anti-LGBTQ legislation as the following: bans on gender-affirming care, school content/curriculum restrictions, drag performance limits, and more.
+
+This legislation has increased dramatically over recent years, which is why we believe looking at the data is important.
+
+[![Source: CNN](style/cnngraph.png){fig-align="center"}](https://www.cnn.com/2023/04/06/politics/anti-lgbtq-plus-state-bill-rights-dg)
+
+## Data Story
+
+### Allie Summary
 
 ```{r}
 library(tidyverse)
 
 
 legislation_data <- read_csv("data/raw/legislation-tracker_2026-11-17_12-41.csv")
-```
 
+head(legislation_data, 10)
+```
 
 ::: {.callout-note title="Note"}
 This data is from the ACLU, tracking anti-LGBTQ legislation on the ballot in the 2026 midterms.
@@ -30,10 +41,7 @@ The units of observation are individual bills.
 There are 532 bills and 7 information variables for each.
 :::
 
-##Part 2: Visualizations
-
 ```{r}
-
 bills_by_state <- legislation_data %>%
   rename(state = State) %>%
   group_by(state) %>%
@@ -158,7 +166,7 @@ It was published in December 2023 by Flores & Conron, but also pulls from popula
 Something interesting here is that states like Missouri and Tennessee have relatively high populations of LGBT adults and simultaneously the highest number of anti-LGBTQ legislation.
 :::
 
-#Julia Summary
+### Julia Summary
 
 ```{r}
 library(tidyverse)
@@ -172,10 +180,12 @@ X2026_ballot_measures_v2 <- read_csv("https://raw.githubusercontent.com/mac-ds11
     Outcome = if_else(Yes_Votes > No_Votes, "Voted Yes", "Voted No")
   )
 
+head(X2026_ballot_measures_v2, 10)
 ```
 
 ::: {.callout-note title="Note"}
-This data is from BallotPedia, it is every state that had ballot measures that were concerned with LGBTQ rights. It also has the data of what the majority of voters voted in each state represented in the data (Colorado, Arizona, Wisconsin, Washington, Missourri, Virginia, and Vermont). 
+This data is from BallotPedia, it is every state that had ballot measures that were concerned with LGBTQ rights.
+It also has the data of what the majority of voters voted in each state represented in the data (Colorado, Arizona, Wisconsin, Washington, Missouri, Virginia, and Vermont).
 :::
 
 ```{r}
@@ -216,14 +226,14 @@ state_coords <- us_map() %>%
 ```
 
 ```{r}
-p_map <- plot_usmap(data = map_data, values = "State_Group", color = "black", linewidth = 0.5) +
+p_map <- plot_usmap(data = map_data, values = "State_Group", color = "gray40", linewidth = 0.5) +
   scale_fill_manual(
     values = c(
       "Pro-LGBTQ"  = "#08519c", # Dark Blue
       "Anti-LGBTQ" = "#e6550d", # Burnt Orange
       "Other"      = "#9ecae1"  # Light Blue
     ),
-    na.value = "#f2f2f2",
+    na.value = "gray92",
     name = "Measure Category"
   ) +
   geom_label_repel(
@@ -304,29 +314,38 @@ p_table <- X2026_ballot_measures_v2 %>%
 print(p_map)
 ```
 
-
-Dhara Summary
-
-Your exploratory data analysis of the team datasets go here.
-```{r}
-library(dplyr)
-library(ggplot2)
-#install.packages("usmap")
-library(tidyverse)
-library(usmap)
-```
-
-
-```{r}
-trans_pop <- read.csv("data/raw/williams_institute_transgender_population_estimates_aug2025.csv")
-midterms_outcomes <- read.csv("data/raw/2026_ballot_measures_contributions.csv")
-```
-
 ::: {.callout-note title="Summary"}
-The states represented all had some sort of ballot measure that was related to LGBTQ+ rights, the orange states (Washington, Colorado, and Arizona) all had Anti-LGBTQ+ measures that majority of voters voted yes on. Three of the blue states (Virginia, Vermont, and Wisconsin) all had pro-LGBTQ+ legislation that majority of voters voted yes on. The fourth blue state, Missouri, had an anti-LGBTQ+ ballot measure but the majority of voters voted no on it.  Data is from BallotPedia . 
+The states represented all had some sort of ballot measure that was related to LGBTQ+ rights, the orange states (Washington, Colorado, and Arizona) all had Anti-LGBTQ+ measures that majority of voters voted yes on.
+Three of the blue states (Virginia, Vermont, and Wisconsin) all had pro-LGBTQ+ legislation that majority of voters voted yes on.
+The fourth blue state, Missouri, had an anti-LGBTQ+ ballot measure but the majority of voters voted no on it.
+Data is from BallotPedia.
 :::
 
-#Dhara Summary
+### Dhara Summary
+
+<!-- Your exploratory data analysis of the team datasets go here. -->
+
+<!-- ```{r} -->
+
+<!-- library(dplyr) -->
+
+<!-- library(ggplot2) -->
+
+<!-- #install.packages("usmap") -->
+
+<!-- library(tidyverse) -->
+
+<!-- library(usmap) -->
+
+<!-- ``` -->
+
+<!-- ```{r} -->
+
+<!-- trans_pop <- read.csv("data/raw/williams_institute_transgender_population_estimates_aug2025.csv") -->
+
+<!-- midterms_outcomes <- read.csv("data/raw/2026_ballot_measures_contributions.csv") -->
+
+<!-- ``` -->
 
 ```{r}
 library(dplyr)
@@ -343,7 +362,8 @@ trans_pop |>
   filter(State_or_Region %in% c("Arizona", "Colorado", "Missouri", "Nebraska", "Washington")) |>
   ggplot(aes(x = State_or_Region, y = Total_13Plus_Count)) +
   geom_point()+ 
-  labs(x = "States with Anti Trans Legislation Midterms 2026", y = "Trans Population Over 13 Years of Age")
+  labs(x = "States with Anti Trans Legislation Midterms 2026", y = "Trans Population Over 13 Years of Age")+
+  theme_minimal()
 ```
 
 ```{r}
@@ -357,17 +377,57 @@ plot_usmap(data = map_df, values = "Total_13Plus_Count", color = "gray40") +
   scale_fill_viridis_c(
     name = "Trans Population (13+)",
     labels = scales::comma,
-    na.value = "gray92") +  
-  scale_fill_viridis_c(option = "plasma", direction = -1) +
+    na.value = "gray92",
+    option = "plasma",
+    direction = -1
+  ) +
   labs(
     title = "Anti-Trans Legislation and Estimated Transgender Population 2026",
     subtitle = "Sources: Ballotpedia and the Williams Institute at UCLA", caption = "Map by Dhara Greenberg, updated 12/7/26") + theme(legend.position = "right", plot.title = element_text(face = "bold", size = 14))
 ```
 
-There is seemingly no relationship between a state’s transgender population and whether there is anti-transgender legislation voted on in the 2026 elections. 
+::: {.callout-note title="Summary"}
+There is seemingly no relationship between a state’s transgender population and whether there is anti-transgender legislation voted on in the 2026 elections.
+:::
 
+## Conclusion
 
-#Watch our Video!
+- Hundreds of anti LGBTQ bills were tracked in 2026 alone, with little observable correlation of political party, region, or LGBTQ population in the state.
+
+- Some of this can be attributed to political interest groups, such as Let’s Go Washington, that may not fully represent a state’s identity or interests, pushing bills to the forefront
+
+- While this data represents a consistent pattern of attacks on LGBTQ Americans, this data is not fully representative of the LGBTQ experience in politics.
+  State and federal legislative branches are including more LGBTQ voices, such as representative Allison Montgomery, Alabama’s first transgender lawmaker.
+
+## Sources
+
+2025 Anti-trans bills: Trans legislation tracker.
+(2025).
+Trans Legislation Tracker.
+https://translegislation.com/ 2026 LGBTQ+ ballot measures \| HeadCount.
+(2026, October 7).
+Headcount.Org.
+https://www.headcount.org/ballot-initiatives/2026-lgbtq-ballot-measures-final Choi, A.
+(2023, April 6).
+Record number of anti-LGBTQ bills have been introduced this year.
+CNN.
+https://www.cnn.com/2023/04/06/politics/anti-lgbtq-plus-state-bill-rights-dg Flores, A., Herman, J., & O’Neill, K.
+(2022, June).
+How many adults and youth identify as transgender in the United States?
+UCLA School of Law.
+Williams Institute.
+https://williamsinstitute.law.ucla.edu/publications/trans-adults-united-states/ Flores, A. R., & Conron, K. J.
+(2023).
+Adult LGBT population in the United States.
+https://williamsinstitute.law.ucla.edu/wp-content/uploads/LGBT-Adult-US-Pop-Dec-2023.pdf Mapping attacks on LGBTQ rights in U.S. state legislatures in 2026 \| American Civil Liberties Union.
+(2026, January 21).
+American Civil Liberties Union.
+https://www.aclu.org/legislative-attacks-on-lgbtq-rights-2026
+
+## Watch our slides and video!
+
+<iframe src="https://docs.google.com/presentation/d/e/2PACX-1vQqHRhcoIE-5kY0a7n8zfubg8zufz_4CEb_Wwv46uqk-eWNCIbv4mrea6GsQPlCVzf0WF9fHfJ8ZTXg/pubembed?start=false&amp;loop=false&amp;delayms=5000" frameborder="0" width="960" height="569" allowfullscreen="true">
+
+</iframe>
 
 {{< video eda/Presentation.mp4 >}}
-

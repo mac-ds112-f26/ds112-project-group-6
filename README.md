@@ -43,4 +43,9 @@ Think about the steps you did at the beginning of the semester to prepare your m
 :::
 
 What does the expected output look like?
-You can use one or more screenshots of the main features.
+
+::: {.callout-note title="Answer"}
+The render should create an HTML output that looks like this!
+:::
+
+![](README_files/Screenshot 2026-12-16 110237.png){fig-align="center"}
